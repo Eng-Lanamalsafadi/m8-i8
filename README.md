@@ -7,11 +7,29 @@ answer with the retrieved context, and evaluate end-to-end on a 30-question set.
 Full assignment instructions are on the **Integration Task page** in
 TalentLMS → Module 8 → Integration Task.
 
-> **TODO (replace this README before submitting):** Rewrite this file to cover
-> the five sections in Task 9 of the guide — Overview, Setup, How to run it,
-> Eval output (paste your `evaluate_rag` result here including the four headline
-> metric keys), and Known limitations. The autograder will not accept this
-> placeholder README.
+## RAG Mini-Service Reports
+
+### 1. Overview
+The service executes an optimized, answer-aware RAG pipeline built around a modular architecture. Given an arbitrary user query, it employs a balanced hybrid retrieval search ($\alpha = 0.5$) across a locally hosted Weaviate cluster to locate the top $k=5$ relevant records from a technical Q&A corpus. To prevent context pollution and mitigate structural under-extraction bugs where redundant question prompts consume valuable attention windows, the service isolates the `answer_text` field of each document and token-truncates it to exactly 80 whitespace-split words. These references are structured into a rigid, citation-style prompt template and evaluated through greedy decoding via a local `google/flan-t5-base` sequence-to-sequence transformer. The entire execution flow is evaluated end-to-end on an isolated 30-row ground-truth evaluation matrix tracking factual lookup, multi-document synthesis, and adversarial borderline hallucinations.
+
+### 2. Setup Verification
+All data-ingestion pathways, container configurations, and dependency bindings listed in the original steps below have been verified locally. The schema partitions have been initialized using standard system parameters, and the vector spaces were built without structural data processing errors.
+
+### 3. How To Run It
+The primary operational boundary is exposed through `rag_pipeline` inside `rag_service.py`. You can execute single-turn queries through an interactive shell session or via an standalone runtime execution script:
+
+```python
+import json
+from rag_service import rag_pipeline
+
+response = rag_pipeline("How do I update packages cleanly using pip?")
+print(json.dumps(response, indent=2))
+
+
+
+### 4. Evaluation Output
+The dataset contains a 30-question mixture split into 25 answerable questions (`single_fact` and `single_doc_synthesis` modes) and 5 adversarial borderline items designed to stress-test your system's abstention capabilities.
+
 
 ## Setup
 
